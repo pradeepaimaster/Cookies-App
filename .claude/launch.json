@@ -12,6 +12,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "crumbs-co", "--", "--port", "5175", "--strictPort"],
       "port": 5175
+    },
+    {
+      "name": "crumbs-co-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "crumbs-co", "--", "--port", "5176", "--strictPort"],
+      "env": { "VITE_SUPABASE_URL": "", "VITE_SUPABASE_ANON_KEY": "" },
+      "port": 5176
     }
   ]
 }
