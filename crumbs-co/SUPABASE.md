@@ -65,5 +65,15 @@ Order status in the UI still advances on the demo timer (`services/orderTypes.ts
 
 ## Changing the catalogue
 
-Edit `src/data/products.ts`, then `npm run gen:seed` and run the new `supabase/seed.sql`
-in the SQL Editor (it updates existing rows).
+With Supabase configured, **the app shows products from the `products` table**
+(`services/productService.ts`). Edit them in Table Editor → products: price, name,
+description, `in_stock`, sizes, flavours, tags. The app picks changes up on the next page
+load (it caches for 30 seconds), and saved carts are re-priced from the database at startup,
+so the cart always matches what `place_order` charges.
+
+- Pictures are drawn in code (`src/assets/art.ts`) and matched by product `id`. A product
+  added only in the database gets a generic cookie or cake picture until it gets its own
+  art in `src/data/products.ts`. Don't rename an existing `id`.
+- If Supabase can't be reached, the shop falls back to the built-in list in `data/products.ts`
+  (ordering still needs the database).
+- To reset the table to the built-in list: `npm run gen:seed`, then run `supabase/seed.sql`.
