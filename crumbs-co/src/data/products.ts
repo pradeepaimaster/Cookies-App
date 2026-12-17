@@ -1,5 +1,12 @@
-import type { Product } from '@/types';
-import { biscottiArt, cakeArt, cookieArt } from '@/assets/art';
+﻿import type { Product } from '@/types';
+
+/**
+ * Product photos: free Unsplash photos (unsplash.com/license: free for commercial use,
+ * no attribution required), served from Unsplash's image CDN at a size that fits the cards.
+ * To use your own photo, put a file in public/products/ and set image: '/products/<file>.jpg'.
+ */
+const photo = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=800&q=75`;
 
 /** Cake prices are for 0.5 kg; bigger sizes add a delta. */
 const cakeSizes = (price: number) => [
@@ -15,7 +22,7 @@ export const products: Product[] = [
     name: 'Choco Chip Classic',
     category: 'cookies',
     price: 249,
-    image: cookieArt({ bg: '#F6E7D4', base: '#DDA867', edge: '#C78D4E', chip: '#4A2C2A' }),
+    image: photo('1634188023615-7e08901193b6'),
     description:
       'Golden, buttery edges with a soft, chewy middle and generous chunks of 54% dark chocolate. Box of 6, baked the morning they ship.',
     rating: 4.8,
@@ -27,7 +34,7 @@ export const products: Product[] = [
     name: 'Double Dark Brownie Cookie',
     category: 'cookies',
     price: 299,
-    image: cookieArt({ bg: '#EEDFD3', base: '#5B3A29', edge: '#4A2C20', chip: '#24130B' }),
+    image: photo('1582623201359-74e936ed48c4'),
     description:
       'Fudgy like a brownie, shaped like a cookie. Dutch cocoa dough with dark and milk chocolate chunks and a crackly top. Box of 6.',
     rating: 4.7,
@@ -39,7 +46,7 @@ export const products: Product[] = [
     name: 'Oatmeal Raisin',
     category: 'cookies',
     price: 229,
-    image: cookieArt({ bg: '#F3EAD8', base: '#CFA36B', edge: '#B98A52', chip: '#6B2E3A', extra: 'oats', accent: '#EBD5A8' }),
+    image: photo('1757451628318-af04456154e7'),
     description:
       'Rolled oats, plump raisins, a pinch of cinnamon and brown sugar. Made with coconut oil — fully plant-based. Box of 6.',
     rating: 4.3,
@@ -51,7 +58,7 @@ export const products: Product[] = [
     name: 'Red Velvet Crinkle',
     category: 'cookies',
     price: 279,
-    image: cookieArt({ bg: '#F8E3E0', base: '#A3333D', edge: '#8C2832', chip: '#FFF8F0', extra: 'crinkle' }),
+    image: photo('1621303838226-5dc7130d5e19'),
     description:
       'Soft cocoa-buttermilk cookies rolled in powdered sugar so they crack open in the oven, with white chocolate inside. Box of 6.',
     rating: 4.6,
@@ -63,7 +70,7 @@ export const products: Product[] = [
     name: 'Peanut Butter Crunch',
     category: 'cookies',
     price: 259,
-    image: cookieArt({ bg: '#F5E9D6', base: '#D9A45E', edge: '#C08A45', chip: '#7A4A22', extra: 'nuts', accent: '#F2D49B' }),
+    image: photo('1611082191524-1c049443f288'),
     description:
       'Roasted peanut butter dough with crunchy salted peanuts and a sprinkle of flaky sea salt. Sweet, salty, nutty. Box of 6.',
     rating: 4.5,
@@ -75,7 +82,7 @@ export const products: Product[] = [
     name: 'Matcha White Choc',
     category: 'cookies',
     price: 319,
-    image: cookieArt({ bg: '#EAF0E1', base: '#A3B97F', edge: '#8CA466', chip: '#FFF8E7' }),
+    image: photo('1757345016219-7b3b8a1b9fba'),
     description:
       'Ceremonial-grade Japanese matcha and creamy white chocolate. Earthy, mellow and not too sweet. Box of 6.',
     rating: 4.4,
@@ -87,7 +94,7 @@ export const products: Product[] = [
     name: 'Nutella Stuffed',
     category: 'cookies',
     price: 349,
-    image: cookieArt({ bg: '#F4E4D2', base: '#C98B4F', edge: '#B0753C', chip: '#3B2314', extra: 'stuffed', accent: '#5A3420' }),
+    image: photo('1661417117093-ba2c544c245e'),
     description:
       'Thick brown-butter cookies with a molten Nutella centre. Warm them for 10 seconds for the full lava effect. Box of 4.',
     rating: 4.9,
@@ -99,7 +106,7 @@ export const products: Product[] = [
     name: 'Almond Biscotti',
     category: 'cookies',
     price: 299,
-    image: biscottiArt({ bg: '#F6ECDD', base: '#D8AD72', crumb: '#E9C892', nut: '#A8703D' }),
+    image: photo('1777665998483-54f328e79eeb'),
     description:
       'Twice-baked Italian biscotti with whole roasted almonds and orange zest. Built for dunking in coffee. Pack of 10.',
     rating: 4.2,
@@ -113,7 +120,7 @@ export const products: Product[] = [
     name: 'Belgian Chocolate Truffle',
     category: 'cakes',
     price: 649,
-    image: cakeArt({ bg: '#EFE2D6', sponge: '#4A2C2A', frosting: '#3B2314', layer: '#7A4E36', drip: '#2E1A10', topping: 'shavings', toppingColor: '#8A5A3C' }),
+    image: photo('1602351447937-745cb720612f'),
     description:
       'Three layers of moist chocolate sponge, Belgian dark chocolate ganache and a glossy truffle drip. Our most-ordered celebration cake.',
     rating: 4.9,
@@ -127,7 +134,7 @@ export const products: Product[] = [
     name: 'Red Velvet',
     category: 'cakes',
     price: 699,
-    image: cakeArt({ bg: '#F7E4E2', sponge: '#A3333D', frosting: '#FFF6EE', layer: '#FFF6EE', topping: 'crumbs', toppingColor: '#A3333D' }),
+    image: photo('1586788680434-30d324b2d46f'),
     description:
       'Velvety cocoa-buttermilk sponge layered with whipped cream-cheese frosting and finished with red velvet crumbs. Eggless.',
     rating: 4.8,
@@ -141,7 +148,7 @@ export const products: Product[] = [
     name: 'Blueberry Cheesecake',
     category: 'cakes',
     price: 799,
-    image: cakeArt({ bg: '#E9E6F2', sponge: '#FFF3DC', frosting: '#5B4B8A', crust: '#C9995F', topping: 'berries', toppingColor: '#3D3A7A' }),
+    image: photo('1533134242443-d4fd215305ad'),
     description:
       'New York–style baked cheesecake on a buttery biscuit base, topped with a tangy wild blueberry compote.',
     rating: 4.7,
@@ -155,7 +162,7 @@ export const products: Product[] = [
     name: 'Pineapple Fresh Cream',
     category: 'cakes',
     price: 549,
-    image: cakeArt({ bg: '#FBF1D9', sponge: '#F3E1B0', frosting: '#FFFDF7', layer: '#F6C744', topping: 'cherries', toppingColor: '#D7263D' }),
+    image: photo('1628505048571-327399c9324c'),
     description:
       'Light vanilla sponge soaked in pineapple syrup, layered with fresh cream and juicy pineapple bits. A timeless favourite.',
     rating: 4.3,
@@ -169,7 +176,7 @@ export const products: Product[] = [
     name: 'Black Forest',
     category: 'cakes',
     price: 599,
-    image: cakeArt({ bg: '#EEE1DA', sponge: '#4A2C2A', frosting: '#FFFDF7', layer: '#FFFDF7', topping: 'cherries', toppingColor: '#8E1B2C' }),
+    image: photo('1606890737304-57a1ca8a5b62'),
     description:
       'Chocolate sponge soaked in cherry syrup, whipped cream, dark cherries and chocolate shavings — the German classic, done right.',
     rating: 4.6,
@@ -183,7 +190,7 @@ export const products: Product[] = [
     name: 'Rasmalai Fusion',
     category: 'cakes',
     price: 849,
-    image: cakeArt({ bg: '#FAF0DA', sponge: '#F5E6C4', frosting: '#FFF4D6', layer: '#F2C14E', topping: 'pistachio', toppingColor: '#93B45A' }),
+    image: photo('1633436374833-b4a843746560'),
     description:
       'Saffron-cardamom sponge soaked in rasmalai milk, layered with chenna cream and finished with pistachio and rose petals.',
     rating: 4.8,
@@ -197,7 +204,7 @@ export const products: Product[] = [
     name: 'Lotus Biscoff',
     category: 'cakes',
     price: 899,
-    image: cakeArt({ bg: '#F5E8D8', sponge: '#E3C08F', frosting: '#F3E2C7', layer: '#B8743A', drip: '#B8743A', topping: 'cookie', toppingColor: '#C8834A' }),
+    image: photo('1771220433638-173b9579d199'),
     description:
       'Brown-sugar sponge with Biscoff spread, cookie-butter buttercream, a caramel drip and whole Lotus biscuits on top.',
     rating: 4.7,
@@ -211,7 +218,7 @@ export const products: Product[] = [
     name: 'Mango Mousse',
     category: 'cakes',
     price: 749,
-    image: cakeArt({ bg: '#FFF1D6', sponge: '#FFD27A', frosting: '#FFB830', layer: '#FFF1C9', topping: 'cubes', toppingColor: '#FF9F1C' }),
+    image: photo('1688458297155-228a3b1e5b49'),
     description:
       'Airy Alphonso mango mousse on a vanilla sponge, topped with mango glaze and fresh mango cubes. Seasonal and eggless.',
     rating: 4.5,

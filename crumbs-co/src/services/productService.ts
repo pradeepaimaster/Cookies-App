@@ -9,9 +9,9 @@ import { fakeDelay } from '@/lib/utils';
  *
  * - With Supabase configured: products come from the `products` table, so
  *   price, stock and text changes made in the Supabase dashboard show up in
- *   the app. Pictures are drawn in code (assets/art.ts): matched by product
- *   id from data/products.ts, or a generic cookie/cake picture for products
- *   that only exist in the database.
+ *   the app. Photos are matched by product id from data/products.ts; a
+ *   product that only exists in the database gets a generic drawn
+ *   cookie/cake picture (assets/art.ts).
  * - Without Supabase: the local list in data/products.ts (the demo backend).
  */
 
