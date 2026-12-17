@@ -1,0 +1,27 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets & local-only files
+.env
+.env.*
+!.env.example
+*.local
+*.local.md
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Firebase
+.firebase/
+*-debug.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
