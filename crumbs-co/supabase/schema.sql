@@ -314,3 +314,13 @@ $$;
 -- Only signed-in users (including guests) may call it.
 revoke execute on function public.place_order(jsonb, jsonb, date, text, text, text) from public, anon;
 grant execute on function public.place_order(jsonb, jsonb, date, text, text, text) to authenticated;
+
+-- ─────────────────────────── table access ───────────────────────────
+-- Newer Supabase projects don't grant the API roles access to new tables
+-- automatically, so grant exactly what the app needs. RLS above still
+-- decides which rows each user sees.
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (name, phone) on public.profiles to authenticated;
+grant select on public.orders to authenticated;

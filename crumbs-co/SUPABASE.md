@@ -32,6 +32,14 @@ Everything below works on the **free plan**.
 
 The built-in email sender on the free plan is limited to a few emails per hour, fine for testing.
 
+## Troubleshooting
+
+- **"permission denied for table orders/products"**: the project was set up with the first
+  version of `schema.sql`, which lacked table grants. Run `supabase/fix-001-grants.sql` once.
+- **"Guest checkout isn't enabled"**: step 2 (anonymous sign-ins) isn't switched on.
+- **Port 5173 in use**: an older dev server is still running; it may not have the keys. Use the
+  address the new one prints, or stop the old one.
+
 ## Where to see data
 
 - Users: Authentication → Users.
