@@ -30,19 +30,10 @@ function ForgotPassword({ open, onClose, defaultEmail }: { open: boolean; onClos
         onSubmit={async (e) => {
           e.preventDefault();
           setSending(true);
-          try {
-            await authService.requestPasswordReset(email);
-            onClose();
-            toast.success(
-              authService.sendsRealResetEmail
-                ? 'If that email has an account, a reset link is on its way.'
-                : 'If that email has an account, a reset link is on its way. (Demo — no email is sent.)',
-            );
-          } catch (err) {
-            toast.error((err as Error).message);
-          } finally {
-            setSending(false);
-          }
+          await authService.requestPasswordReset(email);
+          setSending(false);
+          onClose();
+          toast.success('If that email has an account, a reset link is on its way. (Demo — no email is sent.)');
         }}
       >
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
@@ -78,7 +69,7 @@ export default function Login() {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const { user, token } = await authService.login(values.email, values.password, values.remember);
+      const { user, token } = await authService.login(values.email, values.password);
       setSession(user, token, values.remember);
       toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
       navigate(redirectTo, { replace: true });
@@ -89,15 +80,10 @@ export default function Login() {
 
   const onGuest = async () => {
     setGuestLoading(true);
-    try {
-      const { user, token } = await authService.guest();
-      setSession(user, token, false);
-      toast.success('Browsing as a guest');
-      navigate(redirectTo, { replace: true });
-    } catch (err) {
-      toast.error((err as Error).message);
-      setGuestLoading(false);
-    }
+    const { user, token } = await authService.guest();
+    setSession(user, token, false);
+    toast.success('Browsing as a guest');
+    navigate(redirectTo, { replace: true });
   };
 
   return (

@@ -3,9 +3,3 @@ dist
 *.local
 *.local.md
 .env
-
-# Firebase
-.firebase/
-*-debug.log
-functions/lib
-

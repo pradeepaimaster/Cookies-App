@@ -30,8 +30,6 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
-  /** "Continue as guest" (Firebase anonymous auth). */
-  isGuest?: boolean;
 }
 
 export interface Address {

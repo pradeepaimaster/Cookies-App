@@ -15,7 +15,6 @@ export default defineConfig({
           react: ['react', 'react-dom', 'react-router-dom'],
           motion: ['framer-motion'],
           forms: ['react-hook-form', 'zod', '@hookform/resolvers'],
-          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/functions'],
         },
       },
     },

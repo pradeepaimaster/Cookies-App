@@ -6,7 +6,7 @@ Claude Code loads this file automatically. It's the handoff between sessions: ke
 
 - `bakery-app-spec.md`: the original product spec (screens, design system, animations, done checklist). Follow it.
 - `crumbs-co/`: the app. React 18 + TS + Vite 6, Tailwind 3, Framer Motion, React Router 6, Zustand (persist), React Hook Form + Zod 4, Lucide, Sonner.
-- GitHub: https://github.com/pradeepaimaster/Cookies-App (branch `main`). Commit messages end with the Co-Authored-By trailer.
+- GitHub: https://github.com/pradeepaimaster/Cookies-App. **Workflow: work on a feature branch (e.g. `feature/supabase-auth`), push it and open a PR into `main`; don't push features straight to `main`** (user's choice, 2026-12-17). Commit messages end with the Co-Authored-By trailer.
 - Run: `cd crumbs-co; npm run dev` → http://localhost:5173. Check: `npm run build` (tsc + vite). Preview config: `.claude/launch.json` (name `crumbs-co`).
 - Test login for the local mock backend: `crumbs-co/TEST_ACCOUNTS.local.md` (gitignored; the account only exists in the browser where it was created). Or use "Continue as guest".
 
@@ -28,26 +28,20 @@ Claude Code loads this file automatically. It's the handoff between sessions: ke
 - After editing `tailwind.config.js`, restart the dev server; it keeps the old config.
 - The folder path has spaces. The Bash tool's wrapper breaks on it, so use PowerShell or the file tools.
 - Git uses `http.sslBackend=schannel` (repo-local) for GitHub HTTPS. Git was updated to 2.56. Pushes that need a sign-in must run in the Terminal panel, not the non-interactive shell.
+- PowerShell's execution policy blocks `npm.ps1` on this PC: in the Terminal panel use `npm.cmd` / `npx.cmd`.
 
 ## Status (2026-12-17)
 
 - Spec phases 1–10 done and tested in the browser: auth, dashboard (search + filter + sort), product detail, cart drawer + fly-to-cart, coupons, checkout, payment (card/UPI/COD, 0000 fail + retry), order success + tracker + invoice print, My Orders + reorder, dark mode, 404, responsive at 375/768/1280.
 - Not verified live: reduced-motion behaviour, print/invoice layout.
 - First commit `acf2b54` "first commit - base foundation" pushed to `main`.
-- Firebase step 1 done (2026-12-17), plus most of step 3 (orders). See `crumbs-co/FIREBASE.md` for the schema and run steps.
-  - Services switch backend at startup (`lib/firebase.ts` → `firebaseEnabled`): plain `npm run dev` = localStorage mock (unchanged), `npm run dev:emulator` (port 5174 in the preview config `crumbs-co-emulator`) = emulators, `VITE_FIREBASE_*` in `.env.local` = real project.
-  - Auth on Firebase: signup (+ `users/{uid}` doc, written without blocking), login with remember-me persistence, guest = anonymous, real reset email, logout, `authSync.ts` mirrors `onAuthStateChanged` into authStore. **Tested live on the Auth emulator** (signup, duplicate email, wrong password, login, reload restores session, logout, guest).
-  - Orders: `functions/` has the `placeOrder` callable (asia-south1) that re-prices from `products` + `coupons` and writes `orders/{id}`; client reads orders from Firestore. `scripts/seed-firestore.ts` seeds products + coupons. Rules + index written. **Not tested live**: no Java, so no Firestore emulator.
+- Firebase (auth + orders) was tried and **reverted** on 2026-12-17 (commit `074786c`, reverted on `main`). The user chose Supabase instead. A Firebase project `crumbs-co` still exists in their Firebase console (theirs to delete).
 
-- Real Firebase project **`crumbs-co`** on the free Spark plan (user's choice, "to learn how it works"). Config in `crumbs-co/.env.local` (gitignored), `.firebaserc` default = `crumbs-co` (alias `emulator` = `demo-crumbs`). `VITE_ORDERS_MODE=client`: the browser writes orders, guarded by `validClientOrder()` in `firestore.rules` (no server re-pricing). Email/Password + Anonymous sign-in enabled by the user. The Firestore database was auto-created by `firebase deploy` in **nam5 (US)**, not asia-south1 (location is permanent; user decides whether to recreate). Rules + orders index deployed 2026-12-17.
+## Next up: Supabase backend (auth + orders)
 
-## Next up
+User decisions (2026-12-17): Supabase for auth **and** orders; they already have a Supabase project; work on a branch + PR.
 
-- PowerShell blocks `npm.ps1` on this PC (execution policy): use `npx.cmd` / `npm.cmd`. CLI is logged in.
-- **Waiting on the user:** they sign up and place an order on `npm run dev`. Claude doesn't enter credentials into the real project itself.
-- After that: check the users/orders docs in the console, My Orders (index may take minutes to build).
-- Before real customers: Blaze plan, deploy `placeOrder`, drop `VITE_ORDERS_MODE` and the orders `allow create` rule. placeOrder itself is still untested (no Java / no Blaze).
-- Step 3 remainder: saved addresses still in `orderStore` (localStorage); move to `users/{uid}/addresses`.
-- Step 4 payments: ask Razorpay (recommended for INR) or Stripe. `payment.status` is `demo_unverified` until then.
-- Step 5: hosting deploy (`firebase.json` already has hosting → `dist`).
-- Not done: the firebase chunk is ~750 kB (188 kB gzip); Vite warns. Could lazy-load if it matters.
+- Auth: email/password signup + login, guest → anonymous sign-in, real password-reset email (+ a page to set the new password), remember me, logout, session sync into `authStore`. Keep `authService` function shapes.
+- Database (Postgres + row-level security): `profiles` (from a trigger on signup), `products` + `coupons` (seeded by SQL), `orders` (owner read only). Orders are created by a `place_order` Postgres function (security definer) that re-prices from `products`/`coupons`, so prices are checked server-side even on the free plan.
+- Keep the localStorage mock as a fallback when no Supabase env vars are set.
+- Later: saved addresses table, payments (Razorpay or Stripe, not decided), hosting.

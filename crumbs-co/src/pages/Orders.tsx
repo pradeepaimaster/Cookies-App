@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
-import { toast } from 'sonner';
 import type { Order, OrderStatus } from '@/types';
 import { orderService } from '@/services/orderService';
 import { useAuthStore } from '@/store/authStore';
@@ -54,14 +53,7 @@ export default function Orders() {
 
   useEffect(() => {
     let alive = true;
-    orderService
-      .list(user.id)
-      .then((o) => alive && setOrders(o))
-      .catch((err: Error) => {
-        if (!alive) return;
-        toast.error('Couldn’t load your orders', { description: err.message });
-        setOrders([]);
-      });
+    orderService.list(user.id).then((o) => alive && setOrders(o));
     return () => {
       alive = false;
     };
