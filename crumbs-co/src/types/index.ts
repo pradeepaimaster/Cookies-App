@@ -30,6 +30,8 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
+  /** "Continue as guest" (Supabase anonymous sign-in). */
+  isGuest?: boolean;
 }
 
 export interface Address {

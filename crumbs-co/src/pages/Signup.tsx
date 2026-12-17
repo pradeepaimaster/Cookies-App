@@ -92,7 +92,16 @@ export default function Signup() {
 
   const onSubmit = async (v: FormValues) => {
     try {
-      const { user, token } = await authService.signup({ name: v.name, email: v.email, phone: v.phone, password: v.password });
+      const result = await authService.signup({ name: v.name, email: v.email, phone: v.phone, password: v.password });
+      if (result.needsEmailConfirmation) {
+        toast.success('Almost there! Check your email', {
+          description: `We sent a confirmation link to ${result.email}. Open it, then log in.`,
+          duration: 10000,
+        });
+        navigate('/login', { replace: true });
+        return;
+      }
+      const { user, token } = result;
       setSession(user, token, true);
       toast.success(`Welcome, ${user.name.split(' ')[0]}! 🍪`);
       navigate('/', { replace: true });

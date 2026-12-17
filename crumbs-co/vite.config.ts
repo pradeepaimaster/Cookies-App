@@ -15,6 +15,7 @@ export default defineConfig({
           react: ['react', 'react-dom', 'react-router-dom'],
           motion: ['framer-motion'],
           forms: ['react-hook-form', 'zod', '@hookform/resolvers'],
+          supabase: ['@supabase/supabase-js'],
         },
       },
     },
