@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "crumbs-co"],
       "port": 5173
+    },
+    {
+      "name": "crumbs-co-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "crumbs-co", "--", "--port", "5175", "--strictPort"],
+      "port": 5175
     }
   ]
 }
