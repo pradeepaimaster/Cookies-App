@@ -66,6 +66,7 @@ export default function Payment() {
         tax: totals.tax,
         discount: totals.discount,
         total: totals.total,
+        couponCode,
       });
       clearCart();
       resetDraft();

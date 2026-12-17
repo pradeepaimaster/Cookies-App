@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 
 import { LogOut, Moon, Package, ShoppingBag, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
+import { authService } from '@/services/authService';
 import { selectCartCount, useCartStore } from '@/store/cartStore';
 import { useThemeStore } from '@/store/themeStore';
 import { useClickOutside, useScrolled } from '@/lib/hooks';
@@ -119,8 +120,9 @@ function ProfileMenu() {
     .join('')
     .toUpperCase();
 
-  const onLogout = () => {
+  const onLogout = async () => {
     setOpen(false);
+    await authService.logout().catch(() => {});
     logout();
     toast.success('Logged out. See you soon!');
     navigate('/login');

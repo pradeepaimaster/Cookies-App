@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Crumbs & Co. Firestore rules. The schema is documented in FIREBASE.md.
+// Server code (Cloud Functions, the seed script) uses the Admin SDK and
+// bypasses these rules; everything here is about what the browser may do.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // users/{uid}: profile. The owner may create and edit it, but never set
+    // their own role (admins are made with the Admin SDK).
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'createdAt', 'role'])
+        && request.resource.data.role == 'customer'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow delete: if false;
+
+      // users/{uid}/addresses/{id}: saved delivery addresses, owner only.
+      match /addresses/{addressId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['fullName', 'phone', 'line1', 'line2', 'city', 'state', 'pincode', 'createdAt'])
+          && request.resource.data.fullName is string
+          && request.resource.data.pincode is string;
+      }
+    }
+
+    // products: public catalogue. Written only by the seed script / admin tools.
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // coupons: only server code reads them (placeOrder).
+    match /coupons/{code} {
+      allow read, write: if false;
+    }
+
+    // FREE-PLAN MODE ONLY (VITE_ORDERS_MODE=client): the browser creates its
+    // own order. These checks stop writing to someone else's account, fake
+    // statuses or "paid" flags, and totals that don't add up, but they can't
+    // re-price items against the catalogue. Delete the `allow create` below
+    // once placeOrder is deployed on the Blaze plan.
+    function validClientOrder(d) {
+      let t = d.totals;
+      let p = d.payment;
+      return d.keys().hasOnly(['userId', 'items', 'address', 'deliveryDate', 'deliverySlot', 'couponCode',
+                               'totals', 'currency', 'status', 'statusHistory', 'payment', 'createdAt', 'updatedAt'])
+        && d.userId == request.auth.uid
+        && d.status == 'placed'
+        && d.currency == 'INR'
+        && d.createdAt == request.time
+        && d.updatedAt == request.time
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 50
+        && d.statusHistory is list && d.statusHistory.size() == 1
+        && d.address.keys().hasOnly(['fullName', 'phone', 'line1', 'line2', 'city', 'state', 'pincode'])
+        && d.deliveryDate is string && d.deliverySlot is string
+        && p.keys().hasOnly(['method', 'status', 'gatewayOrderId', 'gatewayPaymentId'])
+        && p.method in ['card', 'upi', 'cod']
+        && p.status in ['cod_pending', 'demo_unverified']
+        && p.gatewayOrderId == null && p.gatewayPaymentId == null
+        && t.subtotal > 0 && t.discount >= 0 && t.discount <= t.subtotal
+        && t.deliveryFee in [0, 49] && t.tax >= 0
+        && t.total == t.subtotal - t.discount + t.deliveryFee + t.tax;
+    }
+
+    // orders: written by the placeOrder function (and later the payment
+    // webhook). A user can read their own orders.
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && validClientOrder(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // payments: server only.
+    match /payments/{paymentId} {
+      allow read, write: if false;
+    }
+  }
+}

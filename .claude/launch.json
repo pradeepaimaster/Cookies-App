@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "crumbs-co"],
       "port": 5173
+    },
+    {
+      "name": "crumbs-co-emulator",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:emulator", "--prefix", "crumbs-co", "--", "--port", "5174", "--strictPort"],
+      "port": 5174
     }
   ]
 }

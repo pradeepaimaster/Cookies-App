@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { OrderView, OrderViewSkeleton } from '@/components/order/OrderView';
 import { useOrder } from '@/components/order/useOrder';
 import { useCartStore } from '@/store/cartStore';
+import { productService } from '@/services/productService';
 import { Button } from '@/components/ui/Button';
 import NotFound from './NotFound';
 
@@ -18,7 +19,9 @@ export default function OrderDetail() {
   if (order === null) return <NotFound />;
 
   const reorder = () => {
-    const available = order.items.filter((i) => i.product.inStock);
+    // Reorder at today's catalogue prices, not the prices stored on the old order.
+    const lines = order.items.map((i) => ({ ...i, product: productService.peek(i.product.id) ?? i.product }));
+    const available = lines.filter((i) => i.product.inStock);
     available.forEach(({ product, quantity, size, flavour, message }) => addItem({ product, quantity, size, flavour, message }));
     const skipped = order.items.length - available.length;
     bumpCart();

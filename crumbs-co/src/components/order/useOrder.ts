@@ -10,7 +10,10 @@ export function useOrder(id: string | undefined) {
   useEffect(() => {
     let alive = true;
     if (!user || !id) return;
-    orderService.get(user.id, id).then((o) => alive && setOrder(o));
+    orderService
+      .get(user.id, id)
+      .then((o) => alive && setOrder(o))
+      .catch(() => alive && setOrder(null));
     return () => {
       alive = false;
     };
