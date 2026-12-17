@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CartItem } from '@/types';
+import type { CartItem, Product } from '@/types';
 
 export type NewCartItem = Omit<CartItem, 'id'>;
 
@@ -30,6 +30,8 @@ interface CartState {
   closeDrawer: () => void;
   cancelAutoClose: () => void;
   bumpCart: () => void;
+  /** Swap in the latest catalogue (price, stock, sizes) for products already in the cart. */
+  refreshProducts: (byId: Map<string, Product>) => void;
 }
 
 const MAX_QTY = 20;
@@ -79,6 +81,14 @@ export const useCartStore = create<CartState>()(
       closeDrawer: () => set({ drawerOpen: false, drawerAuto: false }),
       cancelAutoClose: () => set({ drawerAuto: false }),
       bumpCart: () => set((s) => ({ bump: s.bump + 1 })),
+      refreshProducts: (byId) =>
+        set((s) => ({
+          // Products that no longer exist keep their old details; checkout will report them.
+          items: s.items.map((i) => {
+            const fresh = byId.get(i.product.id);
+            return fresh ? { ...i, product: fresh } : i;
+          }),
+        })),
     }),
     {
       name: 'crumbs.cart',

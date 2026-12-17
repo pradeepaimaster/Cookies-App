@@ -14,7 +14,7 @@ Claude Code loads this file automatically. It's the handoff between sessions: ke
 
 - **`src/services/*` is the only layer that talks to the "backend".** Pages and components never import `src/data/`. Today the services are mocks: localStorage plus a 300–800 ms fake delay. `apiClient.ts` reads `VITE_API_URL`.
   - `authService`: users in localStorage `crumbs.users` (SHA-256 password hash), plus a guest login.
-  - `productService`: 16 products from `data/products.ts`. Images are generated SVG data URIs (`assets/art.ts`).
+  - `productService`: with Supabase, products come from the `products` table (30 s cache, falls back to `data/products.ts` if unreachable); without, from `data/products.ts`. Images are generated SVG data URIs (`assets/art.ts`), matched by id; DB-only products get a generic picture. `catalogSync.ts` re-prices the saved cart from the DB at startup.
   - `orderService`: orders per user in `crumbs.orders`. Status is derived from elapsed time (placed → baking at 2 min → out_for_delivery at 15 min → delivered at 45 min). Also does coupon validation.
   - `paymentService`: UI mock. Takes at most the card's last 4 digits; a card ending `0000` is declined. **Never store card data anywhere.**
 - Stores (`src/store/`): `authStore` (user, empty `token` for a future JWT, "remember me" → localStorage vs sessionStorage), `cartStore`, `orderStore` (checkout draft + saved addresses), `themeStore`, `flyStore`.
@@ -49,4 +49,5 @@ Claude Code loads this file automatically. It's the handoff between sessions: ke
 ## Next up
 
 - PR for `feature/supabase-auth` → `main` not opened yet (no `gh` CLI on this PC: user opens it from https://github.com/pradeepaimaster/Cookies-App/pull/new/feature/supabase-auth, or via the app's Create PR action), then merge.
+- Branch `feature/products-from-db` (stacked on `feature/supabase-auth`): products loaded from Supabase. Verified live against the user's project: startup fetch of /rest/v1/products returns 200 with 16 rows, and a stale saved cart price was corrected from the DB. Merge `feature/supabase-auth` first, then PR this branch into `main`.
 - Later: saved addresses table (still in `orderStore`/localStorage), payments (Razorpay or Stripe, not decided), hosting.
